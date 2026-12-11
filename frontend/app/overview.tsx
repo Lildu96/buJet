@@ -1,5 +1,5 @@
 import { useLayoutEffect, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, FlatList } from "react-native";
 import Animated from "react-native-reanimated";
 
 import API_URL from "@/api/budget_api"
@@ -11,15 +11,28 @@ import { useZoomAnimation } from "@/utils/zoomAnimation";
 
 export default function Overview() {
 
+  type RecentTransaction = {
+    transaction_id: number,
+    date: string,
+    description: string | null,
+    transaction_type: "income" | "expense",
+    amount: number
+  }
+
   const [overview, setOverview] = useState({
     budgetRemaining: 0,
     personalRemaining: 0,
     jetRemaining: 0,
+    transactionsByAccount: {
+      budget: [] as RecentTransaction[],
+      personal: [] as RecentTransaction[],
+      jet: [] as RecentTransaction[]
+    }
   })
 
   // Page default states
   const [selectedType, setSelectedType] = useState("expense");
-  const [selectedAccount, setSelectedAccount] = useState< "budget" | "personal" | "jet" | null >(null);
+  const [selectedAccount, setSelectedAccount] = useState< "budget" | "personal" | "jet" >("personal");
 
   // Expense/Income button animation
   const isExpenseActive = selectedType === "expense"
@@ -33,7 +46,12 @@ export default function Overview() {
     setOverview({ 
       budgetRemaining: data.accounts.budget.remaining,
       personalRemaining: data.accounts.personal.remaining,
-      jetRemaining: data.accounts.jet.remaining 
+      jetRemaining: data.accounts.jet.remaining,
+      transactionsByAccount: {
+        budget: data.accounts.budget.formatted_transactions,
+        personal: data.accounts.personal.formatted_transactions,
+        jet: data.accounts.jet.formatted_transactions,
+      }
     });
   }
 
@@ -84,6 +102,19 @@ export default function Overview() {
     </Animated.View>
     )
   };
+
+  const selectedTransactions = overview.transactionsByAccount[selectedAccount]
+
+  function renderTransaction(row: {item: RecentTransaction}) {
+    return( 
+      <View style={styles.transactionRow}>
+        <AppText>{row.item.date}</AppText>
+        <AppText>{row.item.description}</AppText>
+        <AppText>{row.item.transaction_type}</AppText>
+        <AppText>£{row.item.amount}</AppText>
+      </View>
+    );
+  }
   
   return (
       <View style={styles.screen}>
@@ -102,6 +133,7 @@ export default function Overview() {
           <View style={styles.main}>
               <Animated.View style={[styles.dataContainer, slideAnimatedStyle]}>
                 <ExpenseButtons/>
+                <FlatList data={selectedTransactions} renderItem={renderTransaction}/>
               </Animated.View>
           </View>
       </View>
@@ -159,5 +191,9 @@ headerContent:{
     alignSelf: "center",
     gap: 20,
     marginBottom: 30,
+  },
+  transactionRow: {
+    flexDirection: "row",
+    gap: 12,
   }
 });

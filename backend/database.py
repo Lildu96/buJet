@@ -240,10 +240,32 @@ def load_overview_data():
 
         remaining = income - expense
 
+        cursor.execute(
+            "SELECT id, date, description, type, amount FROM transactions WHERE account_id = ? ORDER BY date DESC, id DESC LIMIT 5",
+            (account_id,)
+        )
+        recent_transactions = cursor.fetchall()
+
+        formatted_transactions = []
+
+        for recent_transaction in recent_transactions:
+            transaction_id, date, description, transaction_type, amount = recent_transaction
+
+            transaction = {
+                "transaction_id": transaction_id,
+                "date": date,
+                "description": description,
+                "transaction_type": transaction_type,
+                "amount": amount
+            }
+
+            formatted_transactions.append(transaction)
+
         account_summaries[account_name.lower()] = { 
             "income": income,
             "expense": expense,
-            "remaining":  remaining
+            "remaining":  remaining,
+            "formatted_transactions": formatted_transactions
         }
     
     connection.close()
