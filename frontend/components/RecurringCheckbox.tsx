@@ -2,6 +2,7 @@ import Checkbox from "./Checkbox";
 import GlowInput from "./GlowInput";
 import FieldError from "./FieldError";
 import { useZoomAnimation } from "@/utils/zoomAnimation";
+import { isValidRecurringDay } from "@/utils/recurringValidation";
 
 import Animated from "react-native-reanimated";
 
@@ -27,12 +28,11 @@ export default function RecurringCheckbox({ checked, onToggle, dayOfMonth, onCha
             return true;
         }
 
-        const day = Number(dayOfMonth)
         if (!dayOfMonth) {
         setDayError("Please enter a payment date");
         return false;
-        } else if (day < 1 || day > 31 || !Number.isInteger(day)) {
-            setDayError("Please enter a date between 1 and 31")
+        } else if (!isValidRecurringDay(checked, dayOfMonth)) {
+            setDayError("Wrong. Try again.")
             return false;
         }
 
