@@ -17,9 +17,20 @@ def init_budget_db():
     cursor = connection.cursor()
 
     cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            authentik_uid TEXT NOT NULL UNIQUE,
+            username TEXT NOT NULL
+        )
+    """)
+
+    cursor.execute("""
         CREATE TABLE IF NOT EXISTS accounts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL UNIQUE
+            name TEXT NOT NULL,
+            user_id INTEGER NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id),
+            UNIQUE(user_id, name)
         )
     """)
 
@@ -61,14 +72,7 @@ def init_budget_db():
         )
     """)
 
-    default_accounts = ["Personal", "Budget", "Jet"]
-
-    for account in default_accounts:
-        cursor.execute(
-            "INSERT OR IGNORE INTO accounts (name) VALUES (?)",
-            (account,)
-        )
-
+    
     with open(LIBRARY_PATH, "r") as file:
         library =json.load(file)
 
@@ -83,15 +87,39 @@ def init_budget_db():
     connection.commit()
     connection.close()
 
-def add_transaction(date, description, amount, transaction_type, account_name, category_name, recurring_transaction_id=None):
+def get_or_create_user(authentik_uid, username):
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
     cursor.execute(
-        "SELECT id FROM accounts WHERE name = ?",
-        (account_name,)
+        "INSERT OR IGNORE INTO users (authentik_uid, username) VALUES (?, ?)",
+        (authentik_uid, username)
+    )
+
+    cursor.execute(
+        "SELECT id FROM users WHERE authentik_uid = ?",
+        (authentik_uid, )
+    )
+    user = cursor.fetchone()
+    user_id = user[0]
+
+    connection.commit()
+    connection.close()
+
+    return user_id
+
+def add_transaction(date, description, amount, transaction_type, account_name, category_name, user_id, recurring_transaction_id=None):
+    connection = sqlite3.connect(DB_PATH)
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT id FROM accounts WHERE name = ? AND user_id = ?",
+        (account_name, user_id)
     )
     account = cursor.fetchone()
+    if account is None:
+        connection.close()
+        raise ValueError("Account not found")
     account_id = account[0]
     
     cursor.execute(
@@ -128,15 +156,18 @@ def add_transaction(date, description, amount, transaction_type, account_name, c
     connection.commit()
     connection.close()
 
-def add_recurring_transaction(day_of_month, description, amount, transaction_type, account_name, category_name):
+def add_recurring_transaction(day_of_month, description, amount, transaction_type, account_name, category_name, user_id):
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
     cursor.execute(
-        "SELECT id FROM accounts WHERE name = ?",
-        (account_name,)
-    )
+            "SELECT id FROM accounts WHERE name = ? AND user_id = ?",
+            (account_name, user_id)
+        )
     account = cursor.fetchone()
+    if account is None:
+        connection.close()
+        raise ValueError("Account not found")
     account_id = account[0]
     
     cursor.execute(
@@ -188,14 +219,27 @@ def reset_budget_data():
     connection.commit()
     connection.close()
 
-def load_accounts():
+def create_account(user_id, name):
+    connection = sqlite3.connect(DB_PATH)
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA foreign_keys = ON")
+
+    cursor.execute(
+        "INSERT INTO accounts (name, user_id) VALUES (?, ?)",
+        (name, user_id)
+    )
+
+    connection.commit()
+    connection.close()
+
+def load_accounts(user_id):
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
     cursor.execute(
-        "SELECT id, name FROM accounts",
+        "SELECT id, name FROM accounts WHERE user_id = ?",
+        (user_id, )
     )
-
     accounts = cursor.fetchall()
 
     formatted_accounts = []
@@ -210,21 +254,17 @@ def load_accounts():
     connection.close()
     return formatted_accounts
 
-def load_overview_data():
+def load_overview_data(user_id):
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
-    account_names = [ "Budget", "Personal", "Jet" ]
+    accounts = load_accounts(user_id)
     account_summaries = {}
 
     # Fetch and calculate remaining amount for all accounts
-    for account_name in account_names:
-        cursor.execute(
-            "SELECT id FROM accounts WHERE name = ?",
-            (account_name,)
-        )
-        account = cursor.fetchone()
-        account_id = account[0]
+    for account in accounts:
+        account_id = account["id"]
+        account_name = account["name"]
 
         cursor.execute(
             "SELECT SUM(amount) FROM transactions WHERE type = 'income' AND account_id = ?",
