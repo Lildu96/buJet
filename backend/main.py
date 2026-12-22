@@ -1,8 +1,9 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from backend.database import init_budget_db, add_transaction, add_recurring_transaction, load_library, reset_budget_data, load_overview_data, load_accounts
 from backend.environment import is_development
 from backend.recurring_validation import validate_recurring_day
+from backend.auth import get_current_user
 
 app = FastAPI()
 
@@ -35,7 +36,10 @@ def reset_data():
     }
 
 @app.post("/expenses")
-def create_expense(expense_item: dict):
+def create_expense(
+        expense_item: dict,
+        user_id: int = Depends(get_current_user)
+        ):
     validate_recurring_day(expense_item["recurring"], expense_item.get("dayOfMonth"))
     recurring_id=None
 
@@ -46,7 +50,8 @@ def create_expense(expense_item: dict):
             amount=expense_item["amount"],
             transaction_type="expense",
             account_name=expense_item["account"],
-            category_name=expense_item["category"]
+            category_name=expense_item["category"],
+            user_id=user_id
             )
         
     add_transaction(
@@ -56,7 +61,8 @@ def create_expense(expense_item: dict):
         transaction_type="expense",
         recurring_transaction_id=recurring_id,
         account_name=expense_item["account"],
-        category_name=expense_item["category"]
+        category_name=expense_item["category"],
+        user_id=user_id
 
     )
 
@@ -65,7 +71,10 @@ def create_expense(expense_item: dict):
     }
 
 @app.post("/income")
-def create_income(income_item: dict):
+def create_income(
+        income_item: dict,
+        user_id: int = Depends(get_current_user)
+        ):
     validate_recurring_day(income_item["recurring"], income_item.get("dayOfMonth"))
     recurring_id=None
 
@@ -76,8 +85,8 @@ def create_income(income_item: dict):
             amount=income_item["amount"],
             transaction_type="income",
             account_name=income_item["account"],
-            category_name=income_item["category"]
-
+            category_name=income_item["category"],
+            user_id=user_id
         )
         
     add_transaction(
@@ -87,7 +96,8 @@ def create_income(income_item: dict):
         transaction_type="income",
         recurring_transaction_id=recurring_id,
         account_name=income_item["account"],
-        category_name=income_item["category"]
+        category_name=income_item["category"],
+        user_id=user_id
     )
 
     return {
@@ -95,13 +105,13 @@ def create_income(income_item: dict):
     }
 
 @app.get("/overview")
-def get_overview():
-    overview = load_overview_data()
+def get_overview(user_id:int = Depends(get_current_user)):
+    overview = load_overview_data(user_id)
 
     return overview
 
 @app.get("/accounts")
-def get_accounts():
-    accounts = load_accounts()
+def get_accounts(user_id:int = Depends(get_current_user)):
+    accounts = load_accounts(user_id)
 
     return accounts
