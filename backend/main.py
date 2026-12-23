@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from backend.database import init_budget_db, add_transaction, add_recurring_transaction, load_library, reset_budget_data, load_overview_data, load_accounts
+from backend.database import init_budget_db, add_transaction, add_recurring_transaction, load_library, reset_budget_data, load_overview_data, load_accounts, create_account
 from backend.environment import is_development
 from backend.recurring_validation import validate_recurring_day
 from backend.auth import get_current_user
@@ -115,3 +115,6 @@ def get_accounts(user_id:int = Depends(get_current_user)):
     accounts = load_accounts(user_id)
 
     return accounts
+
+# @app.post("/accounts")
+# def create_user_accounts(account_name:dict, user_id:int = Depends(get_current_user)):
