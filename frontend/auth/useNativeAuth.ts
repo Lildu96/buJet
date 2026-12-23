@@ -34,8 +34,6 @@ export function useNativeAuth() {
             return;
         };
         const result = await promptAsync()
-
-        console.log(result.type);
         
         if (result.type !== "success"){
             return;
@@ -56,7 +54,6 @@ export function useNativeAuth() {
                 code_verifier: codeVerifier
             }
         }
-        console.log("Token endpoint:", discovery.tokenEndpoint);
         const tokenResponse = await exchangeCodeAsync(
             tokenRequestConfig,
             discovery
