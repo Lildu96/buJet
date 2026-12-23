@@ -53,10 +53,10 @@ export function useNativeAuth() {
             code: code,
             redirectUri: redirectUri,
             extraParams: {
-                codeVerifier: codeVerifier
+                code_verifier: codeVerifier
             }
         }
-
+        console.log("Token endpoint:", discovery.tokenEndpoint);
         const tokenResponse = await exchangeCodeAsync(
             tokenRequestConfig,
             discovery
