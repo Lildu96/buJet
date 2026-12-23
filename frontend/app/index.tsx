@@ -1,7 +1,8 @@
-import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View, Platform } from "react-native";
 import AppText from '@/components/AppText';
 import MainButton from "@/components/MainButton";
 import Notification from "@/components/Notification";
+import NativeSignIn from "@/components/NativeSignIn";
 import { resetData } from "@/api/budget_api";
 import { usePageTransition } from "@/utils/pageAnimations";
 import { useLayoutEffect, useState } from "react";
@@ -35,6 +36,10 @@ export default function Index() {
       setMessage("");
     }, 2000);
   };
+
+  if (Platform.OS === "android") {
+    return <NativeSignIn/>;
+  }
 
   return (
     <View style={styles.screen}>

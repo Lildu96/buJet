@@ -9,7 +9,7 @@ import RecurringCheckbox from '@/components/RecurringCheckbox';
 import { usePageTransition } from '@/utils/pageAnimations';
 import { isValidRecurringDay } from '@/utils/recurringValidation';
 import { useLayoutEffect, useState, useEffect } from "react";
-import { StyleSheet, View, TextInput, ScrollView, ScrollViewComponent } from "react-native";
+import { StyleSheet, View, TextInput, ScrollView } from "react-native";
 import Animated from 'react-native-reanimated';
 import { addExpense, getLibrary, getAccounts } from "@/api/budget_api";
 
