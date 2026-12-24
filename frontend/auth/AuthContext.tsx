@@ -1,4 +1,5 @@
-import { createContext, useState, useEffect, ReactNode } from "react";
+import { Platform } from "react-native";
+import { createContext, useState, useEffect, ReactNode, useContext } from "react";
 import { TokenResponse } from "expo-auth-session";
 
 import { saveSession, loadSession, clearSession } from "./sessionStorage";
@@ -30,10 +31,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setAccessToken(null)
     }
 
-    
     useEffect(() => {
         async function restoreSession() {
             try {
+                if (Platform.OS !== "android") {
+                    return;
+                }
                 const session = await loadSession();
                 const now = Math.floor(Date.now() / 1000);
                 const expiresAt = Number(session.expiresAt);
@@ -47,6 +50,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 setIsLoading(false)
             }
         }
-    restoreSession();
-}, []);
+        restoreSession();
+    }, []);
+
+    const contextValue:AuthContextValue = {
+        accessToken,
+        isLoading,
+        completeSignIn,
+        signOut,
+    }
+
+    return (
+        <AuthContext.Provider value={contextValue}>
+            {children}
+        </AuthContext.Provider>
+    );
+}
+
+export function useAuth() {
+    const context = useContext(AuthContext);
+
+    if (!context) {
+        throw new Error("useAuth must be used with AuthProvider")
+    }
+    return context;
 }

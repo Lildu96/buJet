@@ -1,15 +1,16 @@
-import { StyleSheet, useWindowDimensions, View, Platform } from "react-native";
+import { StyleSheet, useWindowDimensions, View, Platform, ActivityIndicator } from "react-native";
 import AppText from '@/components/AppText';
 import MainButton from "@/components/MainButton";
 import Notification from "@/components/Notification";
 import NativeSignIn from "@/components/NativeSignIn";
 import { resetData } from "@/api/budget_api";
 import { usePageTransition } from "@/utils/pageAnimations";
+import { useAuth } from "@/auth/AuthContext";
 import { useLayoutEffect, useState } from "react";
 import Animated from "react-native-reanimated";
 
 export default function Index() {
-
+  const { accessToken, isLoading } = useAuth();
   const {slideAnimatedStyle, slideToPage, slideInFromLeft } = usePageTransition();
 
   useLayoutEffect(() => {
@@ -38,7 +39,11 @@ export default function Index() {
   };
 
   if (Platform.OS === "android") {
-    return <NativeSignIn/>;
+    if(isLoading) {
+      return <ActivityIndicator/>;
+    } else if(!accessToken){
+      return <NativeSignIn/>;
+    }
   }
 
   return (
