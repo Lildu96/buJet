@@ -29,6 +29,10 @@ export default function Overview() {
   // Load backend
   async function loadOverview() {
     const response = await apiFetch("/overview");
+
+    if (response.status === 401) {
+      return;
+    }
     const data = await response.json();
 
     setOverview({ 
