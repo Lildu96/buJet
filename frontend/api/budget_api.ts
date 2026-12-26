@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { loadSession } from "@/auth/sessionStorage";
+import { getValidAccessToken, endSession } from "@/auth/refreshSession";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 export default API_URL;
@@ -8,9 +8,9 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
     const headers = new Headers(options.headers);
 
     if (Platform.OS === "android") {
-        const session = await loadSession()
+        const accessToken = await getValidAccessToken();
 
-        if (!session.accessToken) {
+        if (!accessToken) {
             throw new Error("Authentication required");
         }
 
@@ -21,7 +21,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
             throw new Error("Android API requires HTTPS");
         }
 
-        const authorization = "Bearer " + session.accessToken;
+        const authorization = "Bearer " + accessToken;
         headers.set("Authorization", authorization)
     }
 
@@ -32,7 +32,13 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
 
     const requestURL = `${API_URL}${endpoint}`;
 
-    return fetch(requestURL, requestOptions)
+    const response = await fetch(requestURL, requestOptions);
+
+    if (Platform.OS === "android" && response.status === 401) {
+        await endSession();
+    }
+
+    return response;
 }
 
 export async function getLibrary() {

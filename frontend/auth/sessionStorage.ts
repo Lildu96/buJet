@@ -1,10 +1,25 @@
 import { TokenResponse } from "expo-auth-session";
 import * as SecureStore from "expo-secure-store"
 
-export async function saveSession(tokens:TokenResponse) {
+const sessionClearedListeners = new Set<() => void>();
+
+export function subscribeToSessionCleared(listener: () => void) {
+    sessionClearedListeners.add(listener);
+
+    return () => {
+        sessionClearedListeners.delete(listener);
+    };
+}
+
+export async function saveSession(
+    tokens:TokenResponse,
+    previousRefreshToken?: string
+    ) {
     await SecureStore.setItemAsync("bujet_access_token", tokens.accessToken);
     if (tokens.refreshToken) {
         await SecureStore.setItemAsync("bujet_refresh_token", tokens.refreshToken);
+    } else if (previousRefreshToken) {
+        await SecureStore.setItemAsync("bujet_refresh_token", previousRefreshToken);
     } else {
         await SecureStore.deleteItemAsync("bujet_refresh_token")
     }
@@ -29,4 +44,8 @@ export async function clearSession() {
     await SecureStore.deleteItemAsync("bujet_access_token");
     await SecureStore.deleteItemAsync("bujet_refresh_token");
     await SecureStore.deleteItemAsync("bujet_expires_at");
+
+    for (const listener of sessionClearedListeners) {
+    listener();
+    }
 }

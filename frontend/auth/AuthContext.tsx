@@ -2,7 +2,8 @@ import { Platform } from "react-native";
 import { createContext, useState, useEffect, ReactNode, useContext } from "react";
 import { TokenResponse } from "expo-auth-session";
 
-import { saveSession, loadSession, clearSession } from "./sessionStorage";
+import { saveSession, clearSession, subscribeToSessionCleared } from "./sessionStorage";
+import { getValidAccessToken, endSession } from "./refreshSession";
 
 type AuthContextValue = {
     accessToken: string | null;
@@ -27,7 +28,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     async function signOut() {
-        await clearSession()
+        await endSession()
         setAccessToken(null)
     }
 
@@ -37,13 +38,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
                 if (Platform.OS !== "android") {
                     return;
                 }
-                const session = await loadSession();
-                const now = Math.floor(Date.now() / 1000);
-                const expiresAt = Number(session.expiresAt);
-    
-                if(session.accessToken && expiresAt > now) {
-                    setAccessToken(session.accessToken)
-                }
+                const token = await getValidAccessToken();
+                setAccessToken(token);
             } catch {
                 setAccessToken(null)
             } finally {
@@ -59,6 +55,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
         completeSignIn,
         signOut,
     }
+
+    useEffect(() => {
+        const unsubscribe = subscribeToSessionCleared(() => {
+            setAccessToken(null);
+        });
+
+        return unsubscribe;
+    }, []);
 
     return (
         <AuthContext.Provider value={contextValue}>
