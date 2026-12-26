@@ -8,6 +8,7 @@ import HomeButton from '@/components/HomeButton';
 import MainButton from "@/components/MainButton";
 import { usePageTransition } from "@/utils/pageAnimations";
 import { useZoomAnimation } from "@/utils/zoomAnimation";
+import { apiFetch } from "@/api/budget_api";
 
 export default function Overview() {
 
@@ -27,7 +28,7 @@ export default function Overview() {
 
   // Load backend
   async function loadOverview() {
-    const response = await fetch(`${API_URL}/overview`);
+    const response = await apiFetch("/overview");
     const data = await response.json();
 
     setOverview({ 

@@ -1,8 +1,39 @@
+import { Platform } from "react-native";
+import { loadSession } from "@/auth/sessionStorage";
+
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 export default API_URL;
 
+export async function apiFetch(endpoint: string, options: RequestInit = {}) {
+    const headers = new Headers(options.headers);
+
+    if (Platform.OS === "android") {
+        const session = await loadSession()
+
+        if (!session.accessToken) {
+            throw new Error("Authentication required");
+        }
+
+        if (!API_URL || !API_URL.startsWith("https://")) {
+            throw new Error("Android API requires HTTPS");
+        }
+
+        const authorization = "Bearer " + session.accessToken;
+        headers.set("Authorization", authorization)
+    }
+
+    const requestOptions: RequestInit = {
+        ...options,
+        headers
+    };
+
+    const requestURL = `${API_URL}${endpoint}`;
+
+    return fetch(requestURL, requestOptions)
+}
+
 export async function getLibrary() {
-    const response = await fetch(`${API_URL}/library`);
+    const response = await apiFetch("/library");
 
     if (!response.ok) {
         throw new Error("Failed to load library");
@@ -12,7 +43,7 @@ export async function getLibrary() {
 }
 
 export async function getAccounts() {
-    const response = await fetch(`${API_URL}/accounts`);
+    const response = await apiFetch("/accounts");
 
     if (!response.ok) {
         throw new Error("Failed to load accounts");
@@ -56,7 +87,7 @@ type IncomeData = {
 }
 
 export async function addIncome(income: IncomeData) {
-    const response = await fetch(`${API_URL}/income`, {
+    const response = await apiFetch("/income", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -72,7 +103,7 @@ export async function addIncome(income: IncomeData) {
 }
 
 export async function addExpense(expense: ExpenseData) {
-    const response = await fetch(`${API_URL}/expenses`, {
+    const response = await apiFetch("/expenses", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

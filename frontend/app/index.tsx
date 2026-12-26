@@ -21,7 +21,7 @@ export default function Index() {
   const [message, setMessage] = useState("");
   const [notificationType, setNotificiationType] = useState<"success" | "error">("success");
 
-  const showDevTools = __DEV__;
+  const showDevTools = __DEV__ && Platform.OS === "web";
   const handleResetData = async () => {
     try {
       await resetData();
