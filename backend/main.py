@@ -18,8 +18,10 @@ app.add_middleware(
 )
 
 @app.get("/library")
-def get_library():
-    return load_library()
+def get_library(user_id:int = Depends(get_current_user)):
+    library = load_library()
+
+    return library
 
 @app.post("/reset-data")
 def reset_data():
