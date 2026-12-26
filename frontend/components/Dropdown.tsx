@@ -1,4 +1,4 @@
-import { StyleSheet, Pressable, View, TextInput } from "react-native";
+import { StyleSheet, Pressable, View, TextInput, Platform } from "react-native";
 import AppText from "./AppText"
 import Animated, {useAnimatedStyle, useSharedValue, withTiming, runOnJS, LinearTransition} from "react-native-reanimated"
 import { useState, useRef, useEffect } from "react";
@@ -18,7 +18,6 @@ export default function Dropdown({ label, option, selected, onSelect, placeholde
     );
 
     const [focused, setFocused] = useState<string | null>(null);
-    const inputRef = useRef<TextInput>(null);
 
     const glow = useSharedValue(0);
     const dropdownHeight = useSharedValue(0);
@@ -92,6 +91,9 @@ export default function Dropdown({ label, option, selected, onSelect, placeholde
     }
 
     function handleFocus(event: any) {
+        if (Platform.OS !== "web") {
+            return;
+        }
         const nextFocus = event.relatedTarget;
         
         if (event.currentTarget.contains(nextFocus)) {
@@ -157,7 +159,6 @@ export default function Dropdown({ label, option, selected, onSelect, placeholde
             >
 
                 <TextInput
-                    ref={inputRef}
                     selectTextOnFocus={false}
                     onFocus={() => setDropdown(true)}
                     value={isOpen ? searchText : selected}

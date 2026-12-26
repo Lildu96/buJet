@@ -14,7 +14,10 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
             throw new Error("Authentication required");
         }
 
-        if (!API_URL || !API_URL.startsWith("https://")) {
+        const isLocalDevelopment = __DEV__ && API_URL === "http://127.0.0.1:8000";
+        const isHttps = API_URL?.startsWith("https://");
+
+        if (!isLocalDevelopment && !isHttps) {
             throw new Error("Android API requires HTTPS");
         }
 
