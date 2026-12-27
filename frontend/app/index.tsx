@@ -40,12 +40,22 @@ export default function Index() {
     }, 2000);
   };
 
-  if (Platform.OS === "android") {
-    if(isLoading) {
-      return <ActivityIndicator/>;
-    } else if(!accessToken){
+  if (Platform.OS === "android" && isLoading) {
+    return <ActivityIndicator/>;
+  }
+
+  function renderButtons() {
+    if (Platform.OS === "android" && !accessToken) {
       return <NativeSignIn/>;
     }
+    return (
+      <>
+      <MainButton title="Add Income" onPress={() => slideToPage("/income")}/>
+      <MainButton title="Add Expense" onPress={() => slideToPage("/add-expense")}/>
+      <MainButton title="Overview" onPress={() => slideToPage("/overview")}/>
+      {showDevTools && (<MainButton title="Reset Data (Dev)" onPress={handleResetData}/>)}
+      </>
+    )
   }
 
   return (
@@ -56,12 +66,7 @@ export default function Index() {
 
         <View style={styles.main}>
           <Animated.View style={[styles.buttonContainer, slideAnimatedStyle]}>
-            <MainButton title="Add Income" onPress={() => slideToPage("/income")}/>
-            <MainButton title="Add Expense" onPress={() => slideToPage("/add-expense")}/>
-            <MainButton title="Overview" onPress={() => slideToPage("/overview")}/>
-            {showDevTools && (
-              <MainButton title="Reset Data (Dev)" onPress={handleResetData}/>
-            )}
+            {renderButtons()}
           </Animated.View>
         </View>
     </View>

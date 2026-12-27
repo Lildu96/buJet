@@ -18,9 +18,6 @@ export default function NativeSignIn() {
     }
 
     return (
-        <View>
-            <AppText>BuJet</AppText>
-            <MainButton title="Sign In" onPress={handleSignIn}/>
-        </View>
+        <MainButton title="Sign In" onPress={handleSignIn}/>
     )
 };
