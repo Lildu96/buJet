@@ -172,7 +172,7 @@ export default function Dropdown({ label, option, selected, onSelect, placeholde
                 />
 
                 <Animated.View style={[styles.optionContainer, dropdownAnimatedStyle]}>
-                    <Animated.ScrollView showsVerticalScrollIndicator={false} tabIndex={-1 as any} ref={optionScrollRef}>
+                    <Animated.ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} tabIndex={-1 as any} ref={optionScrollRef}>
                         {filteredOptions.map((option, index) => (
                             <Pressable
                                 tabIndex={-1 as any}

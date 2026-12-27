@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, useEffect } from "react";
-import { StyleSheet, View, TextInput, ScrollView } from "react-native";
+import { StyleSheet, View, TextInput, ScrollView, KeyboardAvoidingView } from "react-native";
 import Animated from 'react-native-reanimated';
 
 import AppText from '@/components/AppText';
@@ -121,9 +121,9 @@ export default function AddExpenseScreen() {
 
         <PageHeader title="Expense" animatedStyle={slideAnimatedStyle} onHomePress={slideHome}/>
       
-        <View style={styles.main}>
+        <KeyboardAvoidingView behavior="padding" style={styles.main}>
             <Animated.View style={[styles.form, slideAnimatedStyle]}>
-              <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+              <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
                 <CurrencyInput label="Amount" placeholder="0.00" value={amount} onChangeText={setAmount} onBlur={validateExpense} error={amountError}/>
                 <GlowInput label="Description" value={description} onChangeText={setDescription} placeholder="Enter Description"/>
                 <Dropdown
@@ -148,7 +148,7 @@ export default function AddExpenseScreen() {
                 <MainButton wrapperStyle={styles.buttonWrapper} buttonStyle={styles.button} textStyle={styles.buttonText} title="Add Expense" onPress={handleAddExpense}/>
               </ScrollView>
             </Animated.View>
-        </View>
+        </KeyboardAvoidingView>
     </View>
   );
 }
