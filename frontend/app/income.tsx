@@ -1,3 +1,7 @@
+import Animated from "react-native-reanimated";
+import { useLayoutEffect, useState, useEffect } from "react";
+import { ScrollView, StyleSheet, View, } from "react-native";
+
 import AppText from '@/components/AppText';
 import MainButton from "@/components/MainButton";
 import HomeButton from '@/components/HomeButton';
@@ -5,11 +9,10 @@ import Notification from "@/components/Notification";
 import Dropdown from "@/components/Dropdown";
 import CurrencyInput from '@/components/CurrencyInput';
 import RecurringCheckbox from '@/components/RecurringCheckbox';
+import PageHeader from "@/components/PageHeader";
+
 import { usePageTransition } from "@/utils/pageAnimations";
 import { isValidRecurringDay } from '@/utils/recurringValidation';
-import Animated from "react-native-reanimated";
-import { useLayoutEffect, useState, useEffect } from "react";
-import { ScrollView, StyleSheet, View, } from "react-native";
 import { addIncome, getLibrary, getAccounts } from "@/api/budget_api";
 
 type Account = {
@@ -110,12 +113,7 @@ export default function IncomeScreen() {
     <View style={styles.screen}>
         <Notification message={message} type={notificationType}/>
 
-        <View style={styles.header}>
-          <Animated.View style={[slideAnimatedStyle, styles.headerContent]}>
-            <HomeButton onPress={slideHome}/>
-            <AppText style={styles.title}>Income</AppText>
-          </Animated.View>  
-        </View>
+        <PageHeader title="Income" animatedStyle={slideAnimatedStyle} onHomePress={slideHome}/>
       
         <View style={styles.main}>
             <Animated.View style={[styles.form, slideAnimatedStyle]}>

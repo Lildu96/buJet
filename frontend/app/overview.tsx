@@ -6,6 +6,7 @@ import API_URL from "@/api/budget_api"
 import AppText from '@/components/AppText';
 import HomeButton from '@/components/HomeButton';
 import MainButton from "@/components/MainButton";
+import PageHeader from "@/components/PageHeader";
 import { usePageTransition } from "@/utils/pageAnimations";
 import { useZoomAnimation } from "@/utils/zoomAnimation";
 import { apiFetch } from "@/api/budget_api";
@@ -92,12 +93,7 @@ export default function Overview() {
   
   return (
       <View style={styles.screen}>
-          <View style={styles.header}>
-              <Animated.View style={[slideAnimatedStyle, styles.headerContent]}>
-                  <HomeButton onPress={slideHome}/>
-                  <AppText style={styles.title}>Overview</AppText>
-              </Animated.View>
-          </View>
+          <PageHeader title="Overview" animatedStyle={slideAnimatedStyle} onHomePress={slideHome}/>
 
           <Animated.View style={[styles.typeSelector, slideAnimatedStyle]}>
               <MainButton wrapperStyle={styles.buttonWrapper} buttonStyle={styles.button} title="Income" onPress={showIncome}/>
@@ -117,13 +113,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#292a36",
-  },
-  header: {
-    backgroundColor: "#21222c",
-    padding: 50,
-},
-headerContent:{
-    justifyContent: "center",
   },
   title: {
     fontSize: 50,

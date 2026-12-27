@@ -7,6 +7,7 @@ import AppText from '@/components/AppText';
 import MainButton from "@/components/MainButton";
 import Notification from "@/components/Notification";
 import NativeSignIn from "@/components/NativeSignIn";
+import PageHeader from "@/components/PageHeader";
 
 import { resetData } from "@/api/budget_api";
 import { usePageTransition } from "@/utils/pageAnimations";
@@ -51,11 +52,7 @@ export default function Index() {
     <View style={styles.screen}>
         <Notification message={message} type={notificationType}/>
 
-        <View style={styles.header}>
-          <Animated.View style={slideAnimatedStyle}>
-            <AppText style={styles.title}>BuJet</AppText>
-          </Animated.View>
-        </View>
+        <PageHeader title="BuJet" animatedStyle={slideAnimatedStyle}/>
 
         <View style={styles.main}>
           <Animated.View style={[styles.buttonContainer, slideAnimatedStyle]}>
@@ -75,14 +72,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#292a36",
-  },
-  header: {
-    backgroundColor: "#21222c",
-    padding: 50,
-    alignItems: "center",
-  },
-  title: {
-    fontSize: 50,
   },
   main: {
     flex: 1,

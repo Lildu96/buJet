@@ -1,3 +1,7 @@
+import { useLayoutEffect, useState, useEffect } from "react";
+import { StyleSheet, View, TextInput, ScrollView } from "react-native";
+import Animated from 'react-native-reanimated';
+
 import AppText from '@/components/AppText';
 import MainButton from "@/components/MainButton";
 import HomeButton from '@/components/HomeButton';
@@ -6,11 +10,10 @@ import GlowInput from "@/components/GlowInput"
 import CurrencyInput from '@/components/CurrencyInput';
 import Dropdown from "@/components/Dropdown";
 import RecurringCheckbox from '@/components/RecurringCheckbox';
+import PageHeader from "@/components/PageHeader";
+
 import { usePageTransition } from '@/utils/pageAnimations';
 import { isValidRecurringDay } from '@/utils/recurringValidation';
-import { useLayoutEffect, useState, useEffect } from "react";
-import { StyleSheet, View, TextInput, ScrollView } from "react-native";
-import Animated from 'react-native-reanimated';
 import { addExpense, getLibrary, getAccounts } from "@/api/budget_api";
 
 type Account = {
@@ -116,12 +119,7 @@ export default function AddExpenseScreen() {
     <View style={styles.screen}>
         <Notification message={message} type={notificationType}/>
 
-        <View style={styles.header}>
-          <Animated.View style={[slideAnimatedStyle, styles.headerContent]}>
-            <HomeButton onPress={slideHome}/>
-            <AppText style={styles.title}>Add Expense</AppText>
-          </Animated.View>
-        </View>
+        <PageHeader title="Expense" animatedStyle={slideAnimatedStyle} onHomePress={slideHome}/>
       
         <View style={styles.main}>
             <Animated.View style={[styles.form, slideAnimatedStyle]}>
@@ -159,16 +157,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#292a36",
-  },
-  header: {
-    backgroundColor: "#21222c",
-    padding: 50,
-  },
-  headerContent: {
-    justifyContent: "center",
-  },
-  title: {
-    fontSize: 50,
   },
   main: {
     flex: 1,
