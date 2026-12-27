@@ -43,6 +43,7 @@ export default function CurrencyInput({ label, value, onChangeText, error, onBlu
                     <TextInput
                         keyboardType="decimal-pad"
                         style={styles.input} 
+                        placeholderTextColor={"#6672a2"}
                         {...textInputProps}
                         value={value}
                         onChangeText={handleAmountChange}

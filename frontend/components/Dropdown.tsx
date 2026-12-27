@@ -163,6 +163,7 @@ export default function Dropdown({ label, option, selected, onSelect, placeholde
                     onFocus={() => setDropdown(true)}
                     value={isOpen ? searchText : selected}
                     placeholder={placeholder}
+                    placeholderTextColor={"#6672a2"}
                     style={[
                         styles.input, styles.text, isMounted && styles.inputOpen
                     ]}
