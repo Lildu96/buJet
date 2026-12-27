@@ -15,7 +15,7 @@ export default function GlowInput({ label, containerStyle, labelStyle, inputStyl
     const animatedStyle = useAnimatedStyle(() => ({
         boxShadow: `0 0 ${glow.value * 20}px #9d91ef`,
         shadowColor: "#9d91ef",
-        elevation: 20,
+        elevation: glow.value * 20,
     }));
 
     return (
@@ -23,7 +23,8 @@ export default function GlowInput({ label, containerStyle, labelStyle, inputStyl
             <AppText style={[styles.label, labelStyle]}>{label}</AppText>
             <Animated.View style={[styles.inputGlow, animatedStyle]}>
                 <TextInput
-                    style={[styles.input, inputStyle]} 
+                    style={[styles.input, inputStyle]}
+                    placeholderTextColor={"#6672a2"}
                     {...textInputProps}
                     autoCapitalize="words"
                     onFocus={() => {

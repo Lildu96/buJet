@@ -15,7 +15,7 @@ export default function CurrencyInput({ label, value, onChangeText, error, onBlu
     const animatedStyle = useAnimatedStyle(() => ({
         boxShadow: `0 0 ${glow.value * 20}px #9d91ef`,
         shadowColor: "#9d91ef",
-        elevation: 20,
+        elevation: glow.value * 20,
     }));
 
     function handleAmountChange(text: string) {

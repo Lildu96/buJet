@@ -16,7 +16,7 @@ export default function Checkbox({ label, checked, onPress }: CheckboxProps) {
     const animatedStyle = useAnimatedStyle(() => ({
         boxShadow: `0 0 ${glow.value * 20}px #9d91ef`,
         shadowColor: "#9d91ef",
-        elevation: 20,
+        elevation: glow.value * 20,
     }));
 
     useEffect(() => {
