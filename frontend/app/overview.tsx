@@ -1,5 +1,5 @@
 import { useLayoutEffect, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, Platform, } from "react-native";
 import Animated from "react-native-reanimated";
 
 import API_URL from "@/api/budget_api"
@@ -84,9 +84,9 @@ export default function Overview() {
 
     return (
     <Animated.View style={[ styles.expenseButtons, expenseZoomStyle ]}>
-      <MainButton wrapperStyle={styles.accountButtonWrapper} title="Budget" subtitle={buttonSubtitles.budget} onPress={showBudget}/>
-      <MainButton wrapperStyle={styles.accountButtonWrapper} title="Personal" subtitle={buttonSubtitles.personal} onPress={showPersonal}/>
-      <MainButton wrapperStyle={styles.accountButtonWrapper} title="Jet" subtitle={buttonSubtitles.jet} onPress={showJet}/>
+      <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} title="Budget" subtitle={buttonSubtitles.budget} onPress={showBudget}/>
+      <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} title="Personal" subtitle={buttonSubtitles.personal} onPress={showPersonal}/>
+      <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} title="Jet" subtitle={buttonSubtitles.jet} onPress={showJet}/>
     </Animated.View>
     )
   };
@@ -109,6 +109,20 @@ export default function Overview() {
   );
 }
 
+const platformdataContainer = Platform.select({
+    web: {
+        padding: 50,
+    },
+    default: {
+        padding: 15,
+    }
+})
+
+const accountButtonFontSize = Platform.select({
+    web: 30,
+    default: 15,
+});
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -130,6 +144,9 @@ const styles = StyleSheet.create({
   accountButtonWrapper: {
     flex: 1,
   },
+  accountButtonText: {
+    fontSize: accountButtonFontSize,
+  },
   button: {
     backgroundColor: "#21222c",
   },
@@ -142,7 +159,7 @@ const styles = StyleSheet.create({
   dataContainer: {
     flex: 1,
     backgroundColor: "#21222c",
-    padding: 50,
+    ...platformdataContainer,
     alignItems: "center",
     width: "80%",
     borderRadius: 50,
