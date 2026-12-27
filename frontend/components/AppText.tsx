@@ -1,4 +1,4 @@
-import { forwardRef, ReactNode } from "react";
+import { forwardRef, ReactNode, ComponentRef } from "react";
 import { Text, StyleSheet, TextStyle, StyleProp } from "react-native";
 
 type AppTextProps = {
@@ -6,7 +6,7 @@ type AppTextProps = {
     style?: StyleProp<TextStyle>
 }
 
-const AppText = forwardRef<Text, AppTextProps>(
+const AppText = forwardRef<ComponentRef<typeof Text>, AppTextProps>(
   ({ children, style }, ref) => {
     return (
       <Text ref={ref} style={[styles.text, style]}>
