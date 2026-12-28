@@ -1,9 +1,10 @@
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
-from backend.database import init_budget_db, add_transaction, add_recurring_transaction, load_library, reset_budget_data, load_overview_data, load_accounts, create_account
+from backend.database import get_pay_period, get_recurring_payment_date, init_budget_db, add_transaction, add_recurring_transaction, load_library, reset_budget_data, load_overview_data, load_accounts, create_account
 from backend.environment import is_development
 from backend.recurring_validation import validate_recurring_day
 from backend.auth import get_current_user
+from datetime import date
 
 app = FastAPI()
 
@@ -46,6 +47,14 @@ def create_expense(
     recurring_id=None
 
     if expense_item["recurring"]:
+        period_start, period_end = get_pay_period()
+
+        payment_date = get_recurring_payment_date(
+            expense_item["dayOfMonth"],
+            period_start,
+            period_end
+        )
+
         recurring_id=add_recurring_transaction(
             day_of_month=expense_item["dayOfMonth"],
             description=expense_item["description"],
@@ -53,20 +62,21 @@ def create_expense(
             transaction_type="expense",
             account_name=expense_item["account"],
             category_name=expense_item["category"],
-            user_id=user_id
+            user_id=user_id,
+            payment_date=payment_date
             )
-        
-    add_transaction(
-        date=expense_item["createdAt"],
-        description=expense_item["description"],
-        amount=expense_item["amount"],
-        transaction_type="expense",
-        recurring_transaction_id=recurring_id,
-        account_name=expense_item["account"],
-        category_name=expense_item["category"],
-        user_id=user_id
+    else:
+        add_transaction(
+            date=expense_item["createdAt"],
+            description=expense_item["description"],
+            amount=expense_item["amount"],
+            transaction_type="expense",
+            recurring_transaction_id=recurring_id,
+            account_name=expense_item["account"],
+            category_name=expense_item["category"],
+            user_id=user_id
 
-    )
+        )
 
     return {
         "message": "Expense added"
@@ -81,6 +91,17 @@ def create_income(
     recurring_id=None
 
     if income_item["recurring"]:
+        period_start, period_end = get_pay_period()
+        
+        payment_date = get_recurring_payment_date(
+            income_item["dayOfMonth"],
+            period_start,
+            period_end
+        )
+
+        if payment_date > date.today().isoformat():
+            payment_date = None
+
         recurring_id=add_recurring_transaction(
             day_of_month=income_item["dayOfMonth"],
             description="",
@@ -88,19 +109,20 @@ def create_income(
             transaction_type="income",
             account_name=income_item["account"],
             category_name=income_item["category"],
+            user_id=user_id,
+            payment_date=payment_date
+        )
+    else:
+        add_transaction(
+            date=income_item["createdAt"],
+            description="",
+            amount=income_item["amount"],
+            transaction_type="income",
+            recurring_transaction_id=recurring_id,
+            account_name=income_item["account"],
+            category_name=income_item["category"],
             user_id=user_id
         )
-        
-    add_transaction(
-        date=income_item["createdAt"],
-        description="",
-        amount=income_item["amount"],
-        transaction_type="income",
-        recurring_transaction_id=recurring_id,
-        account_name=income_item["account"],
-        category_name=income_item["category"],
-        user_id=user_id
-    )
 
     return {
         "message": "Income added"

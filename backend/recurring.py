@@ -1,13 +1,14 @@
 import sqlite3
 from datetime import date
-from calendar import monthrange
-from backend.database import DB_PATH
+from backend.database import DB_PATH, get_pay_period, get_recurring_payment_date
 
 def process_recurring_transactions():
     today = date.today()
+    period_start, period_end = get_pay_period()
 
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
+    cursor.execute("BEGIN IMMEDIATE")
 
     cursor.execute(
         """
@@ -34,25 +35,25 @@ def process_recurring_transactions():
         account_id=row[5]
         category_id=row[6]
 
-        days_in_month = monthrange(today.year, today.month)[1]
-        due_day = min(day_of_month, days_in_month)
-        due_date = date(today.year, today.month, due_day)
+        due_date = get_recurring_payment_date(
+            day_of_month, period_start, period_end
+        )
 
-        if today < due_date:
+        if transaction_type == "income" and today.isoformat() < due_date:
             continue
-
-        month_prefix = f"{today.year}-{today.month:02d}"
 
         cursor.execute(
             """
             SELECT id
             FROM transactions
             WHERE recurring_transaction_id = ?
-            AND date LIKE ?
+            AND date >= ?
+            AND date < ?
             """,
             (
                 recurring_id, 
-                month_prefix + "%"
+                period_start,
+                period_end
             )
         )
         existing_transaction = cursor.fetchone()
@@ -74,7 +75,7 @@ def process_recurring_transactions():
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                due_date.isoformat(),
+                due_date,
                 description,
                 amount,
                 transaction_type,

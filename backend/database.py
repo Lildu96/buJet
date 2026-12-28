@@ -2,6 +2,7 @@ import sqlite3
 import json
 from pathlib import Path
 from datetime import date, timedelta
+from calendar import monthrange
 
 LIBRARY_PATH = Path(__file__).parent.parent / "shared" / "data" / "library.json"
 
@@ -157,7 +158,7 @@ def add_transaction(date, description, amount, transaction_type, account_name, c
     connection.commit()
     connection.close()
 
-def add_recurring_transaction(day_of_month, description, amount, transaction_type, account_name, category_name, user_id):
+def add_recurring_transaction(day_of_month, description, amount, transaction_type, account_name, category_name, user_id, payment_date=None):
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
@@ -201,6 +202,21 @@ def add_recurring_transaction(day_of_month, description, amount, transaction_typ
     )
 
     recurring_id = cursor.lastrowid
+
+    if payment_date is not None:
+        cursor.execute(
+            """
+            INSERT INTO transactions (
+                date, description, amount, type,
+                account_id, category_id, recurring_transaction_id
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                payment_date, description, amount, transaction_type,
+                account_id, category_id, recurring_id
+            )
+        )
 
     connection.commit()
     connection.close()
@@ -270,6 +286,20 @@ def get_pay_period():
         period_end = date(period_start.year, period_start.month + 1, 26)
 
     return period_start.isoformat(), period_end.isoformat()
+
+def get_recurring_payment_date(day_of_month, period_start, period_end):
+    start = date.fromisoformat(period_start)
+    end = date.fromisoformat(period_end)
+
+    if day_of_month >= start.day:
+        payment_month = start
+    else:
+        payment_month = end
+
+    days_in_month = monthrange(payment_month.year, payment_month.month)[1]
+    payment_day = min(day_of_month, days_in_month)
+
+    return payment_month.replace(day=payment_day).isoformat()
 
 def load_overview_data(user_id):
     connection = sqlite3.connect(DB_PATH)
