@@ -1,5 +1,5 @@
 import { useLayoutEffect, useEffect, useState } from "react";
-import { StyleSheet, View, Platform, } from "react-native";
+import { StyleSheet, View, Platform, FlatList } from "react-native";
 import Animated from "react-native-reanimated";
 
 import API_URL from "@/api/budget_api"
@@ -11,10 +11,19 @@ import { usePageTransition } from "@/utils/pageAnimations";
 import { useZoomAnimation } from "@/utils/zoomAnimation";
 import { apiFetch } from "@/api/budget_api";
 
+type RecentTransaction = {
+  transaction_id: number
+  date: string
+  description: string | null
+  transaction_type: "income" | "expense"
+  amount: number
+}
+
 type AccountSummary = {
   income: number
   expense: number
   remaining: number
+  formatted_transactions: RecentTransaction[]
 }
 
 type OverviewData = {
@@ -37,6 +46,55 @@ export default function Overview() {
 
   function showAccount(accountName:string) {
     setSelectedAccount(accountName)
+  }
+
+  function getSelectedTransactions(): RecentTransaction[] {
+    if (!overview || !selectedAccount) {
+      return [];
+    }
+
+    const account = overview.accounts[selectedAccount];
+
+    if (!account) {
+      return [];
+    }
+
+    function matchesSelectedType(transaction: RecentTransaction) {
+      return transaction.transaction_type === selectedType;
+    }
+
+    return account.formatted_transactions.filter(matchesSelectedType);
+  }
+
+  function formatTransactionDate(date: string) {
+    return new Date(date).toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
+  function renderTransaction(row: { item: RecentTransaction }) {
+    const formattedDate = formatTransactionDate(row.item.date);
+    const formattedAmount = row.item.amount.toFixed(2);
+
+    return(
+      <View style={styles.transactionRow}>
+        <View style={styles.transactionDetails}>
+          <AppText>{row.item.description}</AppText>
+          <AppText style={styles.transactionMeta}>{formattedDate}</AppText>
+        </View>
+
+        <View style={styles.transactionValues}>
+          <AppText style={styles.transactionAmount}>£{formattedAmount}</AppText>
+          <AppText style={styles.transactionMeta}>{row.item.transaction_type}</AppText> 
+        </View>
+      </View>
+    );
+  }
+
+  function getTransactionKey(transaction: RecentTransaction) {
+    return String(transaction.transaction_id);
   }
 
   // Load backend
@@ -102,12 +160,14 @@ export default function Overview() {
     const accountButtons = accounts.map(renderAccountButton);
 
     return(
-      <Animated.View style={[ styles.expenseButtons, expenseZoomStyle ]}>
+      <Animated.View style={[ styles.expenseButtons ]}>
         {accountButtons}
       </Animated.View>  
     )
   };
   
+  const selectedTransactions = getSelectedTransactions();
+
   return (
       <View style={styles.screen}>
           <PageHeader title="Overview" animatedStyle={slideAnimatedStyle} onHomePress={slideHome}/>
@@ -120,6 +180,12 @@ export default function Overview() {
           <View style={styles.main}>
               <Animated.View style={[styles.dataContainer, slideAnimatedStyle]}>
                 <ExpenseButtons/>
+                <FlatList
+                  style={styles.transactionList}
+                  data={selectedTransactions}
+                  renderItem={renderTransaction}
+                  keyExtractor={getTransactionKey}
+                />
               </Animated.View>
           </View>
       </View>
@@ -188,5 +254,34 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     gap: 20,
     marginBottom: 30,
+  },
+  transactionList: {
+    width: "100%"
+  },
+  transactionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: "#292a36",
+    borderRadius: 12,
+    padding: 12,
+    marginBottom: 8,
+  },
+  transactionDetails: {
+    flex: 1,
+    alignItems: "flex-start",
+  },
+  transactionValues: {
+    alignItems: "flex-end",
+  },
+  transactionMeta: {
+    fontSize: 12,
+    color: "#9fa5be",
+    textTransform: "capitalize",
+  },
+  transactionAmount: {
+    fontSize: 16,
+    color: "#ef82bc"
   }
 });

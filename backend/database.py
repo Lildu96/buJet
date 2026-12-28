@@ -1,6 +1,7 @@
 import sqlite3
 import json
 from pathlib import Path
+from datetime import date, timedelta
 
 LIBRARY_PATH = Path(__file__).parent.parent / "shared" / "data" / "library.json"
 
@@ -254,12 +255,30 @@ def load_accounts(user_id):
     connection.close()
     return formatted_accounts
 
+def get_pay_period():
+    today = date.today()
+    period_start = today.replace(day=26)
+
+    if today < period_start:
+        first_of_month = today.replace(day=1)
+        previous_month = first_of_month - timedelta(days=1)
+        period_start = previous_month.replace(day=26)
+
+    if period_start.month == 12:
+        period_end = date(period_start.year + 1, 1, 26)
+    else:
+        period_end = date(period_start.year, period_start.month + 1, 26)
+
+    return period_start.isoformat(), period_end.isoformat()
+
 def load_overview_data(user_id):
     connection = sqlite3.connect(DB_PATH)
     cursor = connection.cursor()
 
     accounts = load_accounts(user_id)
     account_summaries = {}
+
+    period_start, period_end = get_pay_period()
 
     # Fetch and calculate remaining amount for all accounts
     for account in accounts:
@@ -280,10 +299,39 @@ def load_overview_data(user_id):
 
         remaining = income - expense
 
+        cursor.execute(
+            """
+            SELECT id, date, description, type, amount
+            FROM transactions
+            WHERE account_id = ?
+            AND date >= ?
+            AND date < ?
+            ORDER BY date DESC, id DESC
+            """,
+            (account_id, period_start, period_end)
+        )
+        recent_transactions = cursor.fetchall()
+
+        formatted_transactions = []
+
+        for recent_transaction in recent_transactions:
+            transaction_id, date, description, transaction_type, amount = recent_transaction
+
+            transaction = {
+                "transaction_id": transaction_id,
+                "date": date,
+                "description": description,
+                "transaction_type": transaction_type,
+                "amount": amount
+            }
+
+            formatted_transactions.append(transaction)
+
         account_summaries[account_name.lower()] = { 
             "income": income,
             "expense": expense,
-            "remaining":  remaining
+            "remaining":  remaining,
+            "formatted_transactions": formatted_transactions
         }
     
     connection.close()
