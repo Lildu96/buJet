@@ -104,6 +104,17 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+
+        release {
+            def keystorePath = System.getenv("BUJET_KEYSTORE_PATH")
+
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv("BUJET_KEYSTORE_PASSWORD")
+                keyAlias "bujet-release"
+                keyPassword System.getenv("BUJET_KEYSTORE_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
@@ -112,7 +123,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
