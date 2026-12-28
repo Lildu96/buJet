@@ -11,36 +11,49 @@ import { usePageTransition } from "@/utils/pageAnimations";
 import { useZoomAnimation } from "@/utils/zoomAnimation";
 import { apiFetch } from "@/api/budget_api";
 
+type AccountSummary = {
+  income: number
+  expense: number
+  remaining: number
+}
+
+type OverviewData = {
+  accounts: Record<string, AccountSummary>
+}
+
 export default function Overview() {
 
-  const [overview, setOverview] = useState({
-    budgetRemaining: 0,
-    personalRemaining: 0,
-    jetRemaining: 0,
-  })
+  const [overview, setOverview] = useState<OverviewData | null>(null);
+
+  const [overviewError, setOverviewError] = useState<string | null >(null);
 
   // Page default states
   const [selectedType, setSelectedType] = useState("expense");
-  const [selectedAccount, setSelectedAccount] = useState< "budget" | "personal" | "jet" | null >(null);
+  const [selectedAccount, setSelectedAccount] = useState< string | null >(null);
 
   // Expense/Income button animation
   const isExpenseActive = selectedType === "expense"
   const expenseZoomStyle = useZoomAnimation(isExpenseActive)
 
+  function showAccount(accountName:string) {
+    setSelectedAccount(accountName)
+  }
+
   // Load backend
   async function loadOverview() {
-    const response = await apiFetch("/overview");
-
-    if (response.status === 401) {
-      return;
+    try{
+      const response = await apiFetch("/overview");
+  
+      if (!response.ok) {
+        setOverviewError("Unable to load balances")
+        return;
+      }
+      const data = await response.json();
+  
+      setOverview(data);
+    } catch {
+      setOverviewError("Unable to connect to BuJet")
     }
-    const data = await response.json();
-
-    setOverview({ 
-      budgetRemaining: data.accounts.budget.remaining,
-      personalRemaining: data.accounts.personal.remaining,
-      jetRemaining: data.accounts.jet.remaining 
-    });
   }
 
   useEffect(() => {
@@ -63,31 +76,35 @@ export default function Overview() {
     setSelectedType("income");
   }
 
-  function showBudget() {
-    setSelectedAccount("budget");
-  }
-
-  function showPersonal() {
-    setSelectedAccount("personal");
-  }
-
-  function showJet() {
-    setSelectedAccount("jet");
-  } 
-
   function ExpenseButtons() {
-    const buttonSubtitles = {
-      budget: `£${overview.budgetRemaining}`,
-      personal: `£${overview.personalRemaining}`,
-      jet: `£${overview.jetRemaining}`,
-    };
+    if (overviewError) {
+      return <AppText>{overviewError}</AppText>
+    } 
+    if (!overview) {
+      return null;
+    }
 
-    return (
-    <Animated.View style={[ styles.expenseButtons, expenseZoomStyle ]}>
-      <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} title="Budget" subtitle={buttonSubtitles.budget} onPress={showBudget}/>
-      <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} title="Personal" subtitle={buttonSubtitles.personal} onPress={showPersonal}/>
-      <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} title="Jet" subtitle={buttonSubtitles.jet} onPress={showJet}/>
-    </Animated.View>
+    const accounts = Object.entries(overview.accounts);
+
+    function renderAccountButton([accountName, accountSummary]: [string, AccountSummary ]) {
+      const subtitle = `£${accountSummary.remaining}`;
+
+      function handlePress(){
+        showAccount(accountName);
+      }
+
+      return (
+        <MainButton wrapperStyle={styles.accountButtonWrapper} textStyle={styles.accountButtonText} key={accountName} title={accountName} subtitle={subtitle} onPress={handlePress}/>
+      )
+
+    }
+
+    const accountButtons = accounts.map(renderAccountButton);
+
+    return(
+      <Animated.View style={[ styles.expenseButtons, expenseZoomStyle ]}>
+        {accountButtons}
+      </Animated.View>  
     )
   };
   
@@ -146,6 +163,7 @@ const styles = StyleSheet.create({
   },
   accountButtonText: {
     fontSize: accountButtonFontSize,
+    textTransform: "capitalize"
   },
   button: {
     backgroundColor: "#21222c",
