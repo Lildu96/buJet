@@ -2,13 +2,10 @@ import { useLayoutEffect, useEffect, useState } from "react";
 import { StyleSheet, View, Platform, FlatList } from "react-native";
 import Animated from "react-native-reanimated";
 
-import API_URL from "@/api/budget_api"
 import AppText from '@/components/AppText';
-import HomeButton from '@/components/HomeButton';
 import MainButton from "@/components/MainButton";
 import PageHeader from "@/components/PageHeader";
 import { usePageTransition } from "@/utils/pageAnimations";
-import { useZoomAnimation } from "@/utils/zoomAnimation";
 import { apiFetch } from "@/api/budget_api";
 
 type RecentTransaction = {
@@ -39,10 +36,6 @@ export default function Overview() {
   // Page default states
   const [selectedType, setSelectedType] = useState("expense");
   const [selectedAccount, setSelectedAccount] = useState< string | null >(null);
-
-  // Expense/Income button animation
-  const isExpenseActive = selectedType === "expense"
-  const expenseZoomStyle = useZoomAnimation(isExpenseActive)
 
   function showAccount(accountName:string) {
     setSelectedAccount(accountName)
@@ -134,7 +127,7 @@ export default function Overview() {
     setSelectedType("income");
   }
 
-  function ExpenseButtons() {
+  function AccountButtons() {
     if (overviewError) {
       return <AppText>{overviewError}</AppText>
     } 
@@ -160,7 +153,7 @@ export default function Overview() {
     const accountButtons = accounts.map(renderAccountButton);
 
     return(
-      <Animated.View style={[ styles.expenseButtons ]}>
+      <Animated.View style={[ styles.accountButtons ]}>
         {accountButtons}
       </Animated.View>  
     )
@@ -179,7 +172,7 @@ export default function Overview() {
 
           <View style={styles.main}>
               <Animated.View style={[styles.dataContainer, slideAnimatedStyle]}>
-                <ExpenseButtons/>
+                <AccountButtons/>
                 <FlatList
                   style={styles.transactionList}
                   data={selectedTransactions}
@@ -210,9 +203,6 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: "#292a36",
-  },
-  title: {
-    fontSize: 50,
   },
   typeSelector: {
     flexDirection: "row",
@@ -248,7 +238,7 @@ const styles = StyleSheet.create({
     width: "80%",
     borderRadius: 50,
   },
-  expenseButtons: {
+  accountButtons: {
     flexDirection: "row",
     width: "90%",
     alignSelf: "center",
